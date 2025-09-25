@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>전국지진해일긴급대피장소 데이터 시각화</title>
+    <meta name="description" content="Interactive visualization for Korean tsunami evacuation shelter data from 공공데이터포털" />
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Leaflet for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster for clustering -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>전국지진해일긴급대피장소 데이터 시각화</h1>
+      <p class="subtitle">Nguồn: 공공데이터포털 · <a href="https://www.data.go.kr/data/15025449/standard.do" target="_blank" rel="noopener noreferrer">data.go.kr</a></p>
+    </header>
+
+    <main class="container">
+      <section class="stats-cards">
+        <div class="stat-card">
+          <h3>총 대피장소</h3>
+          <div class="stat-number" id="totalShelters">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>총 수용인원</h3>
+          <div class="stat-number" id="totalCapacity">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>활성 대피장소</h3>
+          <div class="stat-number" id="activeShelters">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>평균 수용인원</h3>
+          <div class="stat-number" id="avgCapacity">-</div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="control-group">
+          <label for="filterRegion">지역</label>
+          <select id="filterRegion">
+            <option value="">전체 지역</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filterStatus">사용여부</label>
+          <select id="filterStatus">
+            <option value="">전체</option>
+            <option value="Y">사용</option>
+            <option value="N">미사용</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="capacityRange">수용인원</label>
+          <select id="capacityRange">
+            <option value="">전체</option>
+            <option value="0-100">0-100명</option>
+            <option value="100-500">100-500명</option>
+            <option value="500-1000">500-1000명</option>
+            <option value="1000+">1000명 이상</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="searchShelter">대피장소명</label>
+          <input id="searchShelter" type="search" placeholder="대피장소명을 입력하세요..." />
+        </div>
+        <div class="control-group right">
+          <button id="reloadBtn">새로고침</button>
+          <button id="downloadData">데이터 다운로드</button>
+        </div>
+      </section>
+
+      <section class="map-section">
+        <div class="map-container">
+          <div id="map"></div>
+          <div class="map-legend">
+            <h4>범례</h4>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #2ecc71;"></span>
+              <span>사용 가능</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #e74c3c;"></span>
+              <span>미사용</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #f39c12;"></span>
+              <span>상태 불명</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="charts">
+        <div class="chart-card">
+          <h3>지역별 대피장소 분포</h3>
+          <canvas id="chartByRegion"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>수용인원 분포</h3>
+          <canvas id="chartCapacity"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>사용여부 현황</h3>
+          <canvas id="chartStatus"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>해발고도 분포</h3>
+          <canvas id="chartElevation"></canvas>
+        </div>
+      </section>
+
+      <section class="table-section">
+        <div class="table-header">
+          <h3>대피장소 목록</h3>
+          <div class="table-actions">
+            <span id="tableCount">총 0개 항목</span>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table id="dataTable">
+            <thead>
+              <tr>
+                <th>대피장소명</th>
+                <th>수용인원</th>
+                <th>해발고도</th>
+                <th>사용여부</th>
+                <th>주소</th>
+                <th>지역</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© 2025 지진해일 대피장소 시각화. 데이터: 공공데이터포털</span>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+  </html>
+
+
+
